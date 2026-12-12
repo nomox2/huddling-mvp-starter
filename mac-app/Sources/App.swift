@@ -2,7 +2,8 @@ import SwiftUI
 
 @main
 struct ReminderApp: App {
-    @StateObject private var store = ReminderStore()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @StateObject private var store = ReminderStore.shared
 
     var body: some Scene {
         MenuBarExtra {
@@ -14,6 +15,37 @@ struct ReminderApp: App {
             }
         }
         .menuBarExtraStyle(.window)
+    }
+}
+
+/// 메뉴바 아이콘은 자리가 모자라면 가려질 수 있다. 그래도 쓸 수 있게, 앱을 열면 같은 화면을 창으로 띄운다.
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var window: NSWindow?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        showWindow()
+    }
+
+    // 이미 켜진 앱을 다시 열었을 때 불린다.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        showWindow()
+        return false
+    }
+
+    private func showWindow() {
+        if window == nil {
+            let content = NSHostingController(rootView: ContentView().environmentObject(ReminderStore.shared))
+            let window = NSWindow(contentViewController: content)
+            window.title = "리마인더 MVP"
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.setContentSize(content.view.fittingSize) // 크기가 정해진 뒤에 가운데로 옮긴다.
+            window.center()
+            self.window = window
+        }
+        NSApp.activate()
+        window?.makeKeyAndOrderFront(nil)
     }
 }
 

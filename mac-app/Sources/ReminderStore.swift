@@ -4,6 +4,9 @@ import UserNotifications
 
 @MainActor
 final class ReminderStore: NSObject, ObservableObject {
+    /// 메뉴바 창과 따로 뜨는 창이 같은 할 일을 본다.
+    static let shared = ReminderStore()
+
     @Published private(set) var reminders: [Reminder] = []
     @Published private(set) var now = Date()
     @Published private(set) var notificationsBlocked = false
