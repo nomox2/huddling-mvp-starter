@@ -36,7 +36,7 @@ struct ReminderTests {
         let laundry = Reminder(title: "세탁기", dueAt: at(12, 21, 10), createdAt: at(12, 20, 0))
         check(MenuBarText.text(for: [medicine, laundry], now: at(12, 21, 5)) == "세탁기 5분 남음", "지난 일보다 다가오는 일을 먼저 표시")
 
-        check(AlertPlan.spoken(for: [medicine], after: at(12, 20, 54, 59), through: at(12, 20, 55)) == ["강아지 약. 이제 5분 남았습니다"], "시간이 되면 할 일 이름과 문구를 읽음")
+        check(AlertPlan.spoken(for: [medicine], after: at(12, 20, 54, 59), through: at(12, 20, 55)) == ["강아지 약. 마무리 할 시간입니다. 5분 남았습니다."], "시간이 되면 할 일 이름과 문구를 읽음")
         check(AlertPlan.spoken(for: [medicine], after: at(12, 20, 55), through: at(12, 20, 55, 1)).isEmpty, "같은 알림을 두 번 읽지 않음")
         check(AlertPlan.spoken(for: [medicine], after: at(12, 20, 40), through: at(12, 20, 58)).isEmpty, "Mac이 잠든 사이 지난 알림은 읽지 않음")
 
