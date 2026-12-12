@@ -85,6 +85,7 @@ enum DueTime {
 }
 
 enum MenuBarText {
+    /// 글자가 길면 메뉴바가 꽉 찼을 때 macOS가 아이콘째 숨기므로, 할 일 이름 없이 짧게 쓴다.
     /// 첫 알림 때부터 남은 시간을 보여 준다. 그 전에는 아이콘만 보인다.
     static func text(for reminders: [Reminder], now: Date) -> String? {
         let active = reminders.filter { $0.doneAt == nil }.sorted { $0.dueAt < $1.dueAt }
@@ -93,15 +94,8 @@ enum MenuBarText {
             $0.dueAt > now && DueTime.minutesLeft(until: $0.dueAt, now: now) <= $0.alerts.max() ?? 0
         }
         if let next {
-            return "\(short(next.title)) \(DueTime.minutesLeft(until: next.dueAt, now: now))분 남음"
+            return "\(DueTime.minutesLeft(until: next.dueAt, now: now))분"
         }
-        if let late = active.last(where: { $0.dueAt <= now }) {
-            return "\(short(late.title)) 할 시간"
-        }
-        return nil
-    }
-
-    private static func short(_ title: String) -> String {
-        title.count > 10 ? title.prefix(10) + "…" : title
+        return active.contains { $0.dueAt <= now } ? "지금" : nil
     }
 }
